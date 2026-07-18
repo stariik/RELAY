@@ -632,6 +632,11 @@ body {
   flex-wrap: wrap;
 }
 
+.tt-subject .tb-label {
+  width: auto;
+  border-right: none;
+}
+
 .tt-actions {
   display: flex;
   gap: 10px;

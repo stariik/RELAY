@@ -8,6 +8,9 @@ Zero cloud. Zero paid services. One jar + one browser tab.
 
 ![stack](https://img.shields.io/badge/Java_21-virtual_threads-2b6cb0) ![stack](https://img.shields.io/badge/Spring_Boot_3.5-engine_host-2b6cb0) ![stack](https://img.shields.io/badge/React_+_TS-hand--rolled_SVG_graphs-2b6cb0) ![stack](https://img.shields.io/badge/Redis-optional,_auto--fallback-2b6cb0)
 
+![Live pipeline flow graphs](docs/screenshots/pipelines.png)
+*Live flow graphs: per-node throughput, retries in amber, events animating along the edges.*
+
 ---
 
 ## The signature feature: Time Travel
@@ -22,6 +25,9 @@ Dry-run guarantees:
 
 When the dry-run looks right, one click applies the edited YAML to the live pipeline (hot-swap, persisted to disk).
 
+![Time travel: original vs dry-run diff](docs/screenshots/timetravel.png)
+*A historical event replayed through an edited definition — `toUpperCase` changed to `toLowerCase`, and the diff shows exactly what would change, including the sink's would-be output.*
+
 ## Everything else
 
 | | |
@@ -33,6 +39,17 @@ When the dry-run looks right, one click applies the edited YAML to the live pipe
 | **Reliability** | per-step retries with exponential backoff + jitter, dead-letter queue with *resume-at-failed-node* replay, persistent idempotency keys, append-only JSONL journal |
 | **UI** | animated SVG flow graphs (hand-rolled, no chart libs), live per-node throughput + green/amber/red health over SSE, event journal browser, dead-letter inbox with one-click replay, time travel tab |
 | **Queue** | Redis (`RPUSH`/`BLPOP`) when a local Redis answers `PING`, bounded in-memory queue otherwise — same interface, chosen at boot |
+
+<details>
+<summary><b>More screenshots</b> — dead-letter inbox and the event journal</summary>
+
+![Dead-letter inbox](docs/screenshots/dead-letters.png)
+*Every dead letter carries the exact payload that entered the failing node; replay resumes there, not at the start.*
+
+![Event journal](docs/screenshots/events.png)
+*The journal: every event's step-by-step timeline with payload snapshots after each node.*
+
+</details>
 
 ## Architecture
 

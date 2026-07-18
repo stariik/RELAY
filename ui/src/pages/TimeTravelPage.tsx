@@ -29,6 +29,14 @@ export function TimeTravelPage() {
     api.pipelines().then(setPipelines).catch(() => undefined)
   }, [refresh])
 
+  // land on the newest event instead of an empty pane
+  useEffect(() => {
+    if (selectedId === null && events.length > 0 && pipelines.length > 0) {
+      select(events[0])
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, pipelines])
+
   useStream(
     useCallback(
       (m) => {
