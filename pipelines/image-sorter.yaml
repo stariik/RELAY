@@ -1,0 +1,43 @@
+# Example 1: drop an image into data/inbox/images and watch it get resized
+# and sorted into large/medium/small folders by its original width.
+id: image-sorter
+name: "Image Drop → Resize → Sorted Folders"
+description: "Watches a folder, resizes new images to max 640px wide, and files them by size class."
+
+source:
+  type: file-watch
+  dir: data/inbox/images
+  pattern: "*.{png,jpg,jpeg,gif}"
+
+steps:
+  - id: only-images
+    type: filter
+    expr: "payload.ext == 'png' || payload.ext == 'jpg' || payload.ext == 'jpeg' || payload.ext == 'gif'"
+
+  - id: resize
+    type: image-resize
+    maxWidth: 640
+    retry: { maxAttempts: 3, backoffMs: 200, multiplier: 2.0 }
+
+  - id: classify
+    type: branch
+    cases:
+      - when: "payload.origWidth >= 1200"
+        route: large
+        set: { meta.sizeClass: "'large'" }
+      - when: "payload.origWidth >= 600"
+        route: medium
+        set: { meta.sizeClass: "'medium'" }
+      - route: small
+        set: { meta.sizeClass: "'small'" }
+
+sinks:
+  - id: sorted-copy
+    type: write-file
+    path: "data/out/images/${meta.sizeClass}/${payload.name}"
+    copyFrom: "payload.workPath"
+
+  - id: audit-log
+    type: append-log
+    path: data/out/images/audit.log
+    line: "${#nowIso} ${payload.name} ${payload.origWidth}x${payload.origHeight} -> ${meta.sizeClass}"

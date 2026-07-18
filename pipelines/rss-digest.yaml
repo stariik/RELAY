@@ -1,0 +1,27 @@
+# Example 2: poll an RSS feed, keep only items matching keywords, and append
+# them to a daily digest file. Points at RELAY's own synthetic demo feed so it
+# works offline; swap the url for any real feed.
+id: rss-digest
+name: "RSS → Keyword Filter → Daily Digest"
+description: "Polls a feed every 20s and appends keyword matches to data/out/digest/digest-<date>.md."
+
+source:
+  type: rss
+  url: "http://localhost:8080/api/demo/feed.xml"
+  every: 20s
+
+steps:
+  - id: keyword-filter
+    type: filter
+    expr: "payload.title != null && (payload.title.toLowerCase().contains('java') || payload.title.toLowerCase().contains('release'))"
+
+  - id: to-markdown
+    type: transform
+    set:
+      payload.entry: "'- [' + payload.title + '](' + payload.link + ') — ' + (payload.pubDate ?: 'undated')"
+
+sinks:
+  - id: digest
+    type: append-log
+    path: "data/out/digest/digest-${#date}.md"
+    line: "${payload.entry}"

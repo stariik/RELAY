@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: relay
+  mvc:
+    async:
+      request-timeout: -1   # SSE connections stay open indefinitely
+
+relay:
+  data-dir: ./data
+  pipelines-dir: ./pipelines
+  workers: 4
+  queue: auto          # auto | memory | redis
+  redis-host: localhost
+  redis-port: 6379
+  queue-capacity: 10000
+
+logging:
+  level:
+    io.relay: info

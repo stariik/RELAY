@@ -1,0 +1,20 @@
+# Bonus: a cron-driven heartbeat, mostly here so the cron source has a live example.
+id: heartbeat
+name: "Cron Heartbeat → Log"
+description: "Writes one line per minute — proof of life for the cron source."
+
+source:
+  type: cron
+  every: 60s
+
+steps:
+  - id: stamp
+    type: transform
+    set:
+      payload.line: "'heartbeat ' + #nowIso"
+
+sinks:
+  - id: hb-log
+    type: append-log
+    path: data/out/heartbeat.log
+    line: "${payload.line}"

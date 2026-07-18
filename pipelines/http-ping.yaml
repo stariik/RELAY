@@ -1,0 +1,29 @@
+# Example 3: POST {"message": "..."} to /api/ingest/http-ping. The http-call step
+# hits RELAY's deliberately flaky demo endpoint (~35% failure), so this pipeline
+# is also the live demo of retries, exponential backoff, and the dead-letter inbox.
+id: http-ping
+name: "HTTP Ping → Transform → Log"
+description: "HTTP ingest with a flaky downstream call — watch retries and the DLQ in action."
+
+source:
+  type: http
+
+steps:
+  - id: enrich
+    type: transform
+    set:
+      payload.receivedAt: "#nowIso"
+      payload.shout: "(payload.message ?: 'ping').toUpperCase()"
+
+  - id: flaky-callout
+    type: http-call
+    url: "http://localhost:8080/api/demo/flaky"
+    method: POST
+    assignTo: payload.flaky
+    retry: { maxAttempts: 3, backoffMs: 400, multiplier: 2.0 }
+
+sinks:
+  - id: ping-log
+    type: append-log
+    path: data/out/ping.log
+    line: "${payload.receivedAt} ${payload.shout} flaky-status=${payload.flaky != null ? payload.flaky['body']['status'] : 'n/a'}"
